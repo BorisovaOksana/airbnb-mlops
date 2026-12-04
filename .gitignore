@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# MLOps project ignores
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+secretkeys.py
+data/
+.DS_Store
