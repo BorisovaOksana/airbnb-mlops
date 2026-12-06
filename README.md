@@ -1,7 +1,7 @@
 # Airbnb MLOps
 
 Курсовой проект по ML/DLOps по предсказанию стоимости аренды жилья Airbnb.
-Данные: Inside Airbnb (`mlops26-course-bucket`, `prepared/train.csv`).
+Данные: Inside Airbnb (`mlops26-course-bucket`, `prepared/listings.csv`).
 
 ## Структура репозитория
 * `01_read_data.ipynb` — чтение данных из S3 с локальным fallback.

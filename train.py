@@ -3,7 +3,6 @@ import pickle
 from pathlib import Path
 import boto3
 import pandas as pd
-from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
@@ -14,7 +13,7 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_sco
 
 def main():
     bucket = os.getenv("S3_BUCKET", "mlops26-course-bucket")
-    key = os.getenv("S3_KEY", "prepared/train.csv")
+    key = os.getenv("S3_KEY", "prepared/listings.csv")
     endpoint_url = os.getenv("S3_ENDPOINT_URL", "https://storage.yandexcloud.net")
     region_name = os.getenv("AWS_DEFAULT_REGION", "ru-central1")
     model_dir = Path(os.getenv("MODEL_DIR", "/app/models"))
@@ -28,14 +27,19 @@ def main():
         aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
     )
 
-    print(f"читаю данные из s3://{bucket}/{key}...")
+    print(f"Читаем данные из s3://{bucket}/{key}...")
     response = s3.get_object(Bucket=bucket, Key=key)
     df = pd.read_csv(response["Body"])
 
     df = df.dropna(subset=["price"]).copy()
-    df = df[(df["price"] > 0) & (df["price"] <= df["price"].quantile(0.99))]
+    train_df = df[df["snapshot_date"] == "2026-03-21"].copy()
+    test_df = df[df["snapshot_date"] == "2026-06-19"].copy()
 
-    numeric_cols = [
+    upper_bound = train_df["price"].quantile(0.99)
+    train_df = train_df[(train_df["price"] > 0) & (train_df["price"] <= upper_bound)]
+    test_df = test_df[(test_df["price"] > 0) & (test_df["price"] <= upper_bound)]
+
+    num_cols = [
         "latitude",
         "longitude",
         "accommodates",
@@ -46,12 +50,10 @@ def main():
     ]
     cat_cols = ["neighbourhood_cleansed", "property_type", "room_type"]
 
-    X = df[numeric_cols + cat_cols]
-    y = df["price"]
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42
-    )
+    X_train = train_df[num_cols + cat_cols]
+    y_train = train_df["price"]
+    X_test = test_df[num_cols + cat_cols]
+    y_test = test_df["price"]
 
     numeric_transformer = Pipeline(steps=[
         ("imputer", SimpleImputer(strategy="median"))
@@ -64,7 +66,7 @@ def main():
 
     preprocessor = ColumnTransformer(
         transformers=[
-            ("num", numeric_transformer, numeric_cols),
+            ("num", numeric_transformer, num_cols),
             ("cat", categorical_transformer, cat_cols)
         ]
     )
@@ -74,7 +76,7 @@ def main():
         ("regressor", RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1))
     ])
 
-    print("обучаю модель")
+    print("Обучаем модель...")
     model_pipeline.fit(X_train, y_train)
 
     y_pred = model_pipeline.predict(X_test)

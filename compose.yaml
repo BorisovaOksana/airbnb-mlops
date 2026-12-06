@@ -9,7 +9,7 @@ services:
       - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-ru-central1}
       - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-https://storage.yandexcloud.net}
       - S3_BUCKET=${S3_BUCKET:-mlops26-course-bucket}
-      - S3_KEY=${S3_KEY:-prepared/train.csv}
+      - S3_KEY=${S3_KEY:-prepared/listings.csv}
       - MODEL_DIR=/app/models
     volumes:
       - model_data:/app/models
