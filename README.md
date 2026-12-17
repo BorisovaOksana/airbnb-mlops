@@ -55,4 +55,19 @@ curl -X POST http://localhost:8000/predict \
     "property_type": "Entire rental unit",
     "room_type": "Entire home/apt"
   }'
+``` 
+## Эксперименты, тестирование и CI (ДЗ2)
+* `03_mlflow.ipynb` — логирование экспериментов, гиперпараметров, метрик и артефактов моделей в MLflow.
+* `tests/test_pipeline.py` — модульные и API-тесты (`pytest`).
+* `.github/workflows/tests.yml` — автоматический запуск тестов в GitHub Actions при push и pull request.
+* `streamlit_app.py` — интерактивный веб-интерфейс для расчёта стоимости аренды и сравнения распределений предсказаний на базовой и новой выборках.
+ 
+### Запуск тестов локально
+```bash
+python -m pytest -v
+```
+ 
+### Запуск Streamlit-приложения
+```bash
+streamlit run streamlit_app.py
 ```
